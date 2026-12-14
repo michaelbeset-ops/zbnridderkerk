@@ -24,14 +24,20 @@ const hoofd = eigen[0];
 const snel = [['uitvoeringen', 'Uitvoeringen'], d.bediening && ['bedieningen', 'Bediening'], d.doek && ['kleuren', 'Kleuren'],
   eigen.length > 1 && ['fotos', "Foto's"], ['faq', 'Vragen']].filter(Boolean) as string[][];
 // Korte meta description (onder 155 tekens) en een eigen deelafbeelding per product.
-const beschrijving = `${p.naam} op maat in Ridderkerk. ${p.kort} Inmeten en montage door de eigen monteurs van ZBN.`;
+const beschrijvingStandaard = `${p.naam} op maat in Ridderkerk. ${p.kort} Inmeten en montage door de eigen monteurs van ZBN.`;
+// dec 2026: "solar zipscreens ridderkerk" pos. 4 en "zipscreens ridderkerk" pos. 6,4 zonder klikken; solar zipscreen staat in de varianten.
+const beschrijvingZoekterm: Record<string, string> = {
+  zipscreens: 'Zipscreens op maat in Ridderkerk, ook als solar zipscreen met zonnepaneel. Het doek zit met een rits vast en blijft strak bij wind. Montage door ZBN.',
+};
+const beschrijving = beschrijvingZoekterm[p.slug] ?? beschrijvingStandaard;
 // Title onder ~60 tekens: bij lange productnamen valt "op maat" weg.
 // Eigen title waar Search Console een andere zoekterm laat zien dan de productnaam (nov 2026).
 const titelZoekterm: Record<string, string> = {
   overkappingen: 'Overkapping of terrasoverkapping op maat in Ridderkerk | ZBN',
   // dec 2026: "solar rolluiken ridderkerk" en "rolluiken ridderkerk"; solar rolluik staat in de uitvoeringen.
   rolluiken: 'Rolluiken en solar rolluiken in Ridderkerk | ZBN Zonwering',
-  zipscreens: 'Zipscreens en ritsscreens in Ridderkerk | ZBN Zonwering',
+  // dec 2026: "solar zipscreens ridderkerk" pos. 4,0 met 0 klikken; ritsscreen staat in de intro.
+  zipscreens: 'Zipscreens en solar zipscreens in Ridderkerk | ZBN Zonwering',
   horren: 'Horren op maat laten plaatsen in Ridderkerk | ZBN',
   garagedeuren: 'Garagedeuren op maat in Ridderkerk | ZBN Zonwering',
   knikarmschermen: 'Zonnescherm (knikarmscherm) op maat in Ridderkerk | ZBN',
