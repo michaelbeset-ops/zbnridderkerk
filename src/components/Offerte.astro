@@ -16,21 +16,21 @@ const slugs = Object.fromEntries(producten.map((p) => [p.slug, p.naam]));
     <div class="p-6 md:p-10 lg:col-span-5 lg:p-14">
       <p class="kicker text-wit/75">Offerte aanvragen</p>
       <h2 class="mt-3 text-3xl text-wit">Vertel ons wat u zoekt.</h2>
-      <p class="mt-5 text-lg text-wit/90">Vrijblijvend en zonder verplichtingen. Een foto van de gevel, het raam of het terras helpt ons om direct een goed beeld te krijgen.</p>
-      <ul class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-wit/90">
+      <p class="mt-5 hidden text-lg text-wit/90 sm:block">Vrijblijvend en zonder verplichtingen. Een foto van de gevel, het raam of het terras helpt ons om direct een goed beeld te krijgen.</p>
+      <ul class="mt-6 hidden flex-wrap lg:flex gap-x-5 gap-y-2 text-sm text-wit/90">
         <li class="flex items-center gap-2"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>Reactie binnen enkele werkdagen</li>
         <li class="flex items-center gap-2"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>Inmeten aan huis</li>
         <li class="flex items-center gap-2"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>Geen verplichtingen</li>
       </ul>
-      <ol class="mt-8 grid gap-4 text-wit/90">
+      <ol class="mt-8 hidden gap-4 lg:grid text-wit/90">
         <li class="flex gap-3"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-pill bg-wit/15 font-display text-sm font-bold">1</span>U verstuurt het formulier, wij ontvangen het direct.</li>
         <li class="flex gap-3"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-pill bg-wit/15 font-display text-sm font-bold">2</span>We bellen of mailen u om een afspraak te maken voor het inmeten.</li>
         <li class="flex gap-3"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-pill bg-wit/15 font-display text-sm font-bold">3</span>Na het inmeten ontvangt u een definitieve offerte.</li>
       </ol>
-      <p class="mt-10 text-wit/80">Liever direct iemand spreken?</p>
+      <p class="mt-6 text-wit/80 lg:mt-10">Liever direct iemand spreken?</p>
       <a href={site.telHref} class="mt-1 inline-block font-display text-2xl font-bold tabular-nums text-wit no-underline hover:underline">{site.tel}</a>
     </div>
-    <form class="min-w-0 bg-wit p-6 text-ink md:p-10 lg:col-span-7 lg:p-14" method="POST" enctype="multipart/form-data" novalidate data-offerte data-a={mailNaam} data-b={mailDomein} data-slugs={JSON.stringify(slugs)}>
+    <form class="min-w-0 scroll-mt-24 bg-wit p-6 text-ink md:p-10 lg:col-span-7 lg:p-14" method="POST" enctype="multipart/form-data" novalidate data-offerte data-a={mailNaam} data-b={mailDomein} data-slugs={JSON.stringify(slugs)}>
       <input type="hidden" name="_subject" value="Offerteaanvraag via de website" data-onderwerp />
       <input type="hidden" name="_next" value={bedankt} />
       <input type="hidden" name="_template" value="table" />
@@ -39,77 +39,91 @@ const slugs = Object.fromEntries(producten.map((p) => [p.slug, p.naam]));
       <!-- Tijdelijk (vanaf 14 okt 2026): kopie van elke aanvraag naar Sitefront om te controleren dat aanvragen binnenkomen. Na twee weken weghalen. -->
       <input type="hidden" name="_cc" value="info@sitefront.nl" />
       <input type="hidden" name="Product" value="" data-product />
-      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-        <div class="sm:col-span-2">
-          <label for="naam" class="text-sm font-medium">Naam <span class="text-fout" aria-hidden="true">*</span></label>
-          <input id="naam" name="Naam" autocomplete="name" required maxlength="100" class="veld mt-1.5" aria-describedby="naam-fout" />
-          <p id="naam-fout" class="mt-1 hidden text-sm text-fout" data-fout>Vul uw naam in.</p>
-        </div>
-        <div class="sm:col-span-2">
-          <label for="straat" class="text-sm font-medium">Straat en huisnummer <span class="text-fout" aria-hidden="true">*</span></label>
-          <input id="straat" name="Straat en huisnummer" autocomplete="street-address" required maxlength="120" class="veld mt-1.5" aria-describedby="straat-fout" />
-          <p id="straat-fout" class="mt-1 hidden text-sm text-fout" data-fout>Vul uw straat en huisnummer in.</p>
-        </div>
-        <div>
-          <label for="postcode" class="text-sm font-medium">Postcode</label>
-          <input id="postcode" name="Postcode" autocomplete="postal-code" maxlength="10" class="veld mt-1.5" />
-        </div>
-        <div>
-          <label for="plaats" class="text-sm font-medium">Plaats <span class="text-fout" aria-hidden="true">*</span></label>
-          <input id="plaats" name="Plaats" autocomplete="address-level2" required maxlength="60" class="veld mt-1.5" aria-describedby="plaats-fout" />
-          <p id="plaats-fout" class="mt-1 hidden text-sm text-fout" data-fout>Vul uw plaats in.</p>
-        </div>
-        <div>
-          <label for="tel" class="text-sm font-medium">Telefoon <span class="text-fout" aria-hidden="true">*</span></label>
-          <input id="tel" name="Telefoon" type="tel" autocomplete="tel" required maxlength="20" pattern="[+0-9\(][0-9 \(\)\-]{7,19}" class="veld mt-1.5" aria-describedby="tel-fout" />
-          <p id="tel-fout" class="mt-1 hidden text-sm text-fout" data-fout>Vul een geldig telefoonnummer in.</p>
-        </div>
-        <div>
-          <label for="mail" class="text-sm font-medium">E-mail</label>
-          <input id="mail" name="email" type="email" autocomplete="email" maxlength="120" class="veld mt-1.5" aria-describedby="mail-fout" />
-          <p id="mail-fout" class="mt-1 hidden text-sm text-fout" data-fout>Vul een geldig e-mailadres in.</p>
-        </div>
-        <div class="sm:col-span-2">
-          <!-- Meerdere producten tegelijk: aanvinken in een uitklaplijst, de keuze staat in de samenvatting. -->
-          <p id="product-kop" class="text-sm font-medium">Product(en)</p>
-          <details class="mt-1.5 min-w-0" data-producten>
-            <summary class="veld flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden" aria-describedby="product-kop">
-              <span class="min-w-0 truncate" data-keuze-tekst>Kies een of meer producten</span>
-              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 transition-transform [details[open]_&]:rotate-180"><path d="M6 9l6 6 6-6"/></svg>
-            </summary>
-            <div class="mt-2 grid gap-5 rounded-md bg-ijs p-4 sm:grid-cols-2">
-              {offerteOpties.map((g) => (
-                <fieldset class={g.groep === 'Anders' ? 'sm:col-span-2' : ''}>
-                  <legend class="kicker text-ink-zacht">{g.groep}</legend>
-                  <div class="mt-2 grid gap-0.5">
-                    {g.opties.map((o) => <label class="flex cursor-pointer items-center gap-2.5 py-1.5 text-sm"><input type="checkbox" name="product-keuze" value={o} class="h-4 w-4 shrink-0 accent-groen" />{o}</label>)}
-                  </div>
-                </fieldset>
+
+      <!-- Drie korte stappen in plaats van een lange lijst: wat, foto's en wensen, gegevens. -->
+      <div class="text-sm">
+        <p class="font-medium" aria-live="polite"><span data-stap-nr>Stap 1</span> van 3</p>
+      </div>
+      <div class="mt-2 h-1.5 overflow-hidden rounded-pill bg-nevel" aria-hidden="true"><div class="h-full w-1/3 rounded-pill bg-groen transition-[width] duration-300" data-voortgang></div></div>
+
+      <fieldset class="mt-7" data-stap="Wat zoekt u?">
+        <legend class="font-display text-xl font-bold">Wat zoekt u?</legend>
+        <p class="mt-1 text-sm text-ink-zacht">Tik aan wat u interesseert. Meerdere mag.</p>
+        {offerteOpties.map((g) => (
+          <div class="mt-5">
+            <p class="kicker text-ink-zacht">{g.groep}</p>
+            <div class="mt-2 flex flex-wrap gap-2">
+              {g.opties.map((o) => (
+                <label class="keuze"><input type="checkbox" name="product-keuze" value={o} class="sr-only" /><span>{o}</span></label>
               ))}
             </div>
-          </details>
-        </div>
-        <div class="sm:col-span-2">
+          </div>
+        ))}
+      </fieldset>
+
+      <fieldset class="mt-7" data-stap="Foto's en wensen" hidden>
+        <legend class="font-display text-xl font-bold">Foto's en wensen</legend>
+        <p class="mt-1 text-sm text-ink-zacht">Allebei optioneel, maar een foto helpt ons direct op weg.</p>
+        <div class="mt-5">
           <label for="fotos" class="text-sm font-medium">Foto's van de situatie</label>
           <div class="mt-1.5 rounded-md border-2 border-dashed border-lijn bg-ijs p-5 text-center transition-colors data-[sleep]:border-groen data-[sleep]:bg-wit" data-dropzone>
             <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="mx-auto text-groen"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M12 15V4M7 9l5-5 5 5"/></svg>
-            <p class="mt-2 text-sm">Sleep foto's hierheen of <label for="fotos" class="cursor-pointer font-semibold text-groen underline">kies bestanden</label></p>
-            <p id="fotos-uitleg" class="mt-1 text-xs text-ink-zacht">Optioneel. JPG, PNG, WebP of HEIC, maximaal 5 foto's en samen 10 MB.</p>
+            <p class="mt-2 text-sm"><span class="hidden md:inline">Sleep foto's hierheen of </span><label for="fotos" class="cursor-pointer font-semibold text-groen underline">kies foto's</label></p>
+            <p id="fotos-uitleg" class="mt-1 text-xs text-ink-zacht">Maximaal 5 foto's.</p>
             <input id="fotos" name="attachment" type="file" accept="image/jpeg,image/png,image/webp,image/heic" multiple class="sr-only" aria-describedby="fotos-uitleg fotos-fout" />
           </div>
           <p id="fotos-fout" class="mt-1 hidden text-sm text-fout" data-fout></p>
           <ul class="mt-3 flex flex-wrap gap-2" data-previews aria-label="Gekozen foto's"></ul>
         </div>
-        <div class="sm:col-span-2">
+        <div class="mt-5">
           <label for="bericht" class="text-sm font-medium">Opmerkingen</label>
           <textarea id="bericht" name="Opmerkingen" rows="4" maxlength="2000" placeholder="Bijvoorbeeld de maten, de gewenste kleur of wanneer u het liefst gebeld wordt." class="veld mt-1.5"></textarea>
         </div>
-      </div>
-      <!-- Honeypot van FormSubmit: onzichtbaar voor mensen, bots vullen het in. -->
+      </fieldset>
+
+      <fieldset class="mt-7" data-stap="Uw gegevens" hidden>
+        <legend class="font-display text-xl font-bold">Uw gegevens</legend>
+        <p class="mt-1 text-sm text-ink-zacht">Zodat we u kunnen bellen voor een afspraak.</p>
+        <div class="mt-5 grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-5">
+          <div class="col-span-2">
+            <label for="naam" class="text-sm font-medium">Naam <span class="text-fout" aria-hidden="true">*</span></label>
+            <input id="naam" name="Naam" autocomplete="name" required maxlength="100" class="veld mt-1.5" aria-describedby="naam-fout" />
+            <p id="naam-fout" class="mt-1 hidden text-sm text-fout" data-fout>Vul uw naam in.</p>
+          </div>
+          <div class="col-span-2">
+            <label for="tel" class="text-sm font-medium">Telefoon <span class="text-fout" aria-hidden="true">*</span></label>
+            <input id="tel" name="Telefoon" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" pattern="[+0-9\(][0-9 \(\)\-]{7,19}" class="veld mt-1.5" aria-describedby="tel-fout" />
+            <p id="tel-fout" class="mt-1 hidden text-sm text-fout" data-fout>Vul een geldig telefoonnummer in.</p>
+          </div>
+          <div class="col-span-2">
+            <label for="straat" class="text-sm font-medium">Straat en huisnummer <span class="text-fout" aria-hidden="true">*</span></label>
+            <input id="straat" name="Straat en huisnummer" autocomplete="street-address" required maxlength="120" class="veld mt-1.5" aria-describedby="straat-fout" />
+            <p id="straat-fout" class="mt-1 hidden text-sm text-fout" data-fout>Vul uw straat en huisnummer in.</p>
+          </div>
+          <div>
+            <label for="postcode" class="text-sm font-medium">Postcode</label>
+            <input id="postcode" name="Postcode" autocomplete="postal-code" maxlength="10" class="veld mt-1.5" />
+          </div>
+          <div>
+            <label for="plaats" class="text-sm font-medium">Plaats <span class="text-fout" aria-hidden="true">*</span></label>
+            <input id="plaats" name="Plaats" autocomplete="address-level2" required maxlength="60" class="veld mt-1.5" aria-describedby="plaats-fout" />
+            <p id="plaats-fout" class="mt-1 hidden text-sm text-fout" data-fout>Vul uw plaats in.</p>
+          </div>
+          <div class="col-span-2">
+            <label for="mail" class="text-sm font-medium">E-mail <span class="font-normal text-ink-zacht">(optioneel)</span></label>
+            <input id="mail" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" class="veld mt-1.5" aria-describedby="mail-fout" />
+            <p id="mail-fout" class="mt-1 hidden text-sm text-fout" data-fout>Vul een geldig e-mailadres in.</p>
+          </div>
+        </div>
+        <p class="mt-5 text-sm text-ink-zacht">We gebruiken uw gegevens alleen voor deze aanvraag. Zie de <a href={url('privacy/')} class="underline">privacyverklaring</a>.</p>
+      </fieldset>
+
+      <!-- Honeypot: onzichtbaar voor mensen, bots vullen het in. -->
       <input type="text" name="_honey" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
-      <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-        <button type="submit" class="btn btn-groen" data-verstuur>Verstuur aanvraag</button>
-        <p class="text-sm text-ink-zacht">We gebruiken uw gegevens alleen voor deze aanvraag. Zie de <a href={url('privacy/')} class="underline">privacyverklaring</a>.</p>
+      <div class="mt-7 flex items-center gap-3">
+        <button type="button" class="btn btn-wit hidden" data-terug>Terug</button>
+        <button type="button" class="btn btn-groen ml-auto sm:ml-0" data-verder>Volgende</button>
+        <button type="submit" class="btn btn-groen ml-auto hidden sm:ml-0" data-verstuur>Verstuur aanvraag</button>
       </div>
       <noscript><p class="mt-4 rounded-sm bg-ijs px-4 py-3 text-sm">Het formulier werkt alleen met JavaScript aan. Bel ons op <a href={site.telHref} class="font-semibold underline">{site.tel}</a> of mail naar <a href={`mailto:${site.mail}`} class="font-semibold underline">{site.mail}</a>.</p></noscript>
       <p class="mt-4 hidden rounded-sm bg-ijs px-4 py-3 text-sm" role="status" aria-live="polite" data-status></p>
@@ -124,21 +138,12 @@ const slugs = Object.fromEntries(producten.map((p) => [p.slug, p.naam]));
     const fotos = form.querySelector<HTMLInputElement>('#fotos')!;
     const previews = form.querySelector<HTMLElement>('[data-previews]')!;
     const keuzes = Array.from(form.querySelectorAll<HTMLInputElement>('input[name="product-keuze"]'));
-    const keuzeTekst = form.querySelector<HTMLElement>('[data-keuze-tekst]')!;
-    const keuzeLijst = form.querySelector<HTMLDetailsElement>('[data-producten]')!;
-    const werkKeuzeBij = () => {
-      const lijst = keuzes.filter((k) => k.checked).map((k) => k.value);
-      keuzeTekst.textContent = lijst.length ? lijst.join(', ') : 'Kies een of meer producten';
-      return lijst;
-    };
-    keuzes.forEach((k) => k.addEventListener('change', werkKeuzeBij));
-    // Klik buiten de lijst klapt hem dicht.
-    document.addEventListener('click', (e) => { if (keuzeLijst.open && !keuzeLijst.contains(e.target as Node)) keuzeLijst.open = false; });
+    const werkKeuzeBij = () => keuzes.filter((k) => k.checked).map((k) => k.value);
 
     // Product vooraf kiezen via ?product=slug (vanaf een productpagina).
     const slugs = JSON.parse(form.dataset.slugs ?? '{}') as Record<string, string>;
     const gekozen = slugs[new URLSearchParams(location.search).get('product') ?? ''];
-    const vink = () => { const k = keuzes.find((x) => x.value === gekozen); if (k) k.checked = true; werkKeuzeBij(); };
+    const vink = () => { const k = keuzes.find((x) => x.value === gekozen); if (k) k.checked = true; };
     if (gekozen) vink();
 
     const toon = (el: HTMLElement, tekst: string, soort: 'fout' | 'ok' | 'bezig') => {
@@ -210,6 +215,36 @@ const slugs = Object.fromEntries(producten.map((p) => [p.slug, p.naam]));
     zone?.addEventListener('dragleave', () => zone.removeAttribute('data-sleep'));
     zone?.addEventListener('drop', (e) => { e.preventDefault(); zone.removeAttribute('data-sleep'); if (e.dataTransfer?.files.length) { fotos.files = e.dataTransfer.files; verwerkFotos(fotos.files); } });
 
+    // Stappen: Volgende/Terug wisselt het zichtbare deel; alleen stap 3 heeft verplichte velden.
+    const stappen = Array.from(form.querySelectorAll<HTMLFieldSetElement>('[data-stap]'));
+    const terug = form.querySelector<HTMLButtonElement>('[data-terug]')!;
+    const verder = form.querySelector<HTMLButtonElement>('[data-verder]')!;
+    const stapNr = form.querySelector<HTMLElement>('[data-stap-nr]')!;
+    const voortgang = form.querySelector<HTMLElement>('[data-voortgang]')!;
+    let stap = 0;
+    const naarStap = (i: number, scroll = true) => {
+      stap = i;
+      stappen.forEach((s, j) => { s.hidden = j !== i; });
+      stapNr.textContent = `Stap ${i + 1}`;
+      voortgang.style.width = `${((i + 1) / stappen.length) * 100}%`;
+      terug.classList.toggle('hidden', i === 0);
+      const laatste = i === stappen.length - 1;
+      verder.classList.toggle('hidden', laatste); knop.classList.toggle('hidden', !laatste);
+      status.classList.add('hidden');
+      if (scroll) {
+        // Bovenkant van het formulier in beeld, zodat je op mobiel niet terug hoeft te scrollen.
+        if (form.getBoundingClientRect().top < 0) form.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        stappen[i].querySelector<HTMLElement>('legend')?.setAttribute('tabindex', '-1');
+        stappen[i].querySelector<HTMLElement>('legend')?.focus({ preventScroll: true });
+      }
+    };
+    verder.addEventListener('click', () => { if (stap === 1 && !controleerFotos()) return; naarStap(Math.min(stap + 1, stappen.length - 1)); });
+    terug.addEventListener('click', () => naarStap(Math.max(stap - 1, 0)));
+    // Enter in een veld van stap 1 of 2 gaat naar de volgende stap in plaats van te versturen.
+    form.addEventListener('keydown', (e) => { if (e.key === 'Enter' && stap < stappen.length - 1 && (e.target as HTMLElement).tagName === 'INPUT') { e.preventDefault(); verder.click(); } });
+    // Komt de bezoeker van een productpagina (?product=), dan staat dat product al aan; begin dan toch bij stap 1 zodat het zichtbaar is.
+    naarStap(0, false);
+
     // Versturen: bij fouten tegenhouden; anders producten en onderwerp invullen en de browser het formulier laten posten.
     const onderwerp = form.querySelector<HTMLInputElement>('[data-onderwerp]')!;
     const productVeld = form.querySelector<HTMLInputElement>('[data-product]')!;
@@ -217,6 +252,7 @@ const slugs = Object.fromEntries(producten.map((p) => [p.slug, p.naam]));
     let vangnet = 0;
     form.addEventListener('submit', (e) => {
       const geldig = velden.map(controleer).every(Boolean) && controleerFotos();
+      if (stap !== stappen.length - 1) { e.preventDefault(); return; }
       if (!geldig) { e.preventDefault(); form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(); return; }
       // Tijdsval: binnen 3 seconden na het laden versturen doet alleen een bot.
       if (performance.now() - geladen < 3000) { e.preventDefault(); toon(status, 'Een moment geduld, probeer het zo nog eens.', 'fout'); return; }
