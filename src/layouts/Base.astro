@@ -9,8 +9,8 @@ import archivo from '@fontsource-variable/archivo/files/archivo-latin-wdth-norma
 interface Props { title: string; description: string; jsonld?: object | object[]; ogImage?: string; noindex?: boolean; }
 const { title, description, jsonld, ogImage, noindex } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
-// Alles van de eigen host; alleen de kaart (Google) en het formulier (FormSubmit) gaan naar buiten.
-const csp = "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'self'; form-action 'self' https://formsubmit.co; object-src 'none'; base-uri 'self'; upgrade-insecure-requests";
+// Alles van de eigen host; alleen de kaart (Google) en het formulier (formulier.sitefront.nl) gaan naar buiten.
+const csp = "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'self'; form-action 'self' https://formulier.sitefront.nl; object-src 'none'; base-uri 'self'; upgrade-insecure-requests";
 ---
 <!doctype html>
 <html lang="nl">
