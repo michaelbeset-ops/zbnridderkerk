@@ -191,6 +191,7 @@ const slugs = Object.fromEntries(producten.map((p) => [p.slug, p.naam]));
     const onderwerp = form.querySelector<HTMLInputElement>('[data-onderwerp]')!;
     const productVeld = form.querySelector<HTMLInputElement>('[data-product]')!;
     const geladen = performance.now();
+    let vangnet = 0;
     form.addEventListener('submit', (e) => {
       const geldig = velden.map(controleer).every(Boolean) && controleerFotos();
       if (!geldig) { e.preventDefault(); form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(); return; }
@@ -203,8 +204,27 @@ const slugs = Object.fromEntries(producten.map((p) => [p.slug, p.naam]));
       onderwerp.value = `Offerteaanvraag via de website${lijst.length ? `: ${lijst.join(', ')}` : ''}`;
       keuzes.forEach((k) => k.removeAttribute('name'));   // alleen het samengevoegde veld Product gaat mee
       knop.disabled = true; toon(status, 'Bezig met versturen…', 'bezig');
+      // Vangnet: reageert FormSubmit niet (storing 15-12-2026: time-out), dan na 12 seconden een mailknop met alles
+      // wat de bezoeker al invulde, plus het telefoonnummer. Lukt het versturen wel, dan is de pagina al weg.
+      const gegevens = new FormData(form);
+      clearTimeout(vangnet);
+      vangnet = window.setTimeout(() => {
+        const regels = ['Naam', 'Straat en huisnummer', 'Postcode', 'Plaats', 'Telefoon', 'email', 'Product', 'Opmerkingen']
+          .map((k) => [k === 'email' ? 'E-mail' : k, String(gegevens.get(k) ?? '').trim()])
+          .filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`);
+        const href = `mailto:${form.dataset.a}@${form.dataset.b}?subject=${encodeURIComponent(onderwerp.value)}&body=${encodeURIComponent(regels.join('\n') + (fotos.files?.length ? '\n\n(Foto\'s graag als bijlage toevoegen.)' : ''))}`;
+        status.className = 'mt-4 rounded-sm bg-ijs px-4 py-3 text-sm';
+        status.replaceChildren(
+          'Het versturen duurt langer dan normaal. Lukt het niet? ',
+          Object.assign(document.createElement('a'), { href, textContent: 'Mail uw aanvraag', className: 'font-semibold underline' }),
+          ' (alles staat er al in) of bel ',
+          Object.assign(document.createElement('a'), { href: 'tel:+31180430211', textContent: '0180 430 211', className: 'font-semibold underline whitespace-nowrap' }),
+          '.',
+        );
+        knop.disabled = false;
+      }, 12000);
     });
     // Terug met de knop Vorige (pagina uit de cache): formulier weer bruikbaar maken.
-    addEventListener('pageshow', () => { knop.disabled = false; status.classList.add('hidden'); keuzes.forEach((k) => k.setAttribute('name', 'product-keuze')); });
+    addEventListener('pageshow', () => { clearTimeout(vangnet); knop.disabled = false; status.classList.add('hidden'); keuzes.forEach((k) => k.setAttribute('name', 'product-keuze')); });
   }
 </script>
