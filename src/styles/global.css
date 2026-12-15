@@ -111,14 +111,6 @@
   .veld:focus-visible { outline-offset: 1px; border-color: var(--color-groen); }
   .veld[aria-invalid="true"] { border-color: var(--color-fout); }
 
-  /* Keuzetegels in het offerteformulier: grote tikvlakken, aangevinkt = merkkleur met vinkje. */
-  .keuze { cursor: pointer; }
-  .keuze span { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; padding: .55rem 1rem; border-radius: var(--radius-pill); border: 1.5px solid #14201d33; background: var(--color-wit); font-size: var(--text-sm); line-height: 1.2; transition: background-color .15s ease, border-color .15s ease, color .15s ease; }
-  .keuze:hover span { border-color: #14201d66; }
-  .keuze input:checked + span { background: var(--color-groen); border-color: var(--color-groen); color: var(--color-wit); }
-  .keuze input:checked + span::before { content: ""; width: .8rem; height: .45rem; border: solid currentColor; border-width: 0 0 2px 2px; transform: translateY(-2px) rotate(-45deg); }
-  .keuze input:focus-visible + span { outline: 3px solid var(--color-groen); outline-offset: 2px; }
-
   .prose { max-width: 42rem; }
   .prose h2 { font-size: var(--text-xl); margin-top: 2.25rem; margin-bottom: .75rem; }
   .prose h3 { font-size: var(--text-lg); margin-top: 1.5rem; margin-bottom: .5rem; }
