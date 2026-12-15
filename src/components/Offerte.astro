@@ -180,12 +180,35 @@ const slugs = Object.fromEntries(producten.map((p) => [p.slug, p.naam]));
       });
       return true;
     };
-    fotos.addEventListener('change', controleerFotos);
+    // Telefoonfoto's zijn vaak 3-8 MB; via FormSubmit uploaden duurde daardoor heel lang (15-12-2026). Daarom eerst
+    // verkleinen in de browser: max 1600 px, JPEG 82%. Lukt dat niet (bijv. HEIC buiten Safari), dan het origineel.
+    const verklein = async (f: File): Promise<File> => {
+      if (!f.type.startsWith('image/') || f.size < 400 * 1024) return f;
+      try {
+        const bmp = await createImageBitmap(f, { imageOrientation: 'from-image' });
+        const s = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+        const c = document.createElement('canvas'); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+        c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height); bmp.close();
+        const blob = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/jpeg', 0.82));
+        if (!blob || blob.size >= f.size) return f;
+        return new File([blob], f.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg', lastModified: f.lastModified });
+      } catch { return f; }
+    };
+    const verwerkFotos = (lijst: FileList) => {
+      void (async () => {
+        knop.disabled = true;
+        const klein = await Promise.all(Array.from(lijst).slice(0, 5).map(verklein));
+        const dt = new DataTransfer(); klein.forEach((f) => dt.items.add(f));
+        if (Array.from(lijst).length <= 5) fotos.files = dt.files;
+        controleerFotos(); knop.disabled = false;
+      })();
+    };
+    fotos.addEventListener('change', () => { if (fotos.files?.length) verwerkFotos(fotos.files); else controleerFotos(); });
     // Slepen: bestanden in de zone laten vallen zet ze in de input.
     const zone = form.querySelector<HTMLElement>('[data-dropzone]');
     zone?.addEventListener('dragover', (e) => { e.preventDefault(); zone.setAttribute('data-sleep', ''); });
     zone?.addEventListener('dragleave', () => zone.removeAttribute('data-sleep'));
-    zone?.addEventListener('drop', (e) => { e.preventDefault(); zone.removeAttribute('data-sleep'); if (e.dataTransfer?.files.length) { fotos.files = e.dataTransfer.files; controleerFotos(); } });
+    zone?.addEventListener('drop', (e) => { e.preventDefault(); zone.removeAttribute('data-sleep'); if (e.dataTransfer?.files.length) { fotos.files = e.dataTransfer.files; verwerkFotos(fotos.files); } });
 
     // Versturen: bij fouten tegenhouden; anders producten en onderwerp invullen en de browser het formulier laten posten.
     const onderwerp = form.querySelector<HTMLInputElement>('[data-onderwerp]')!;
