@@ -10,12 +10,6 @@ const menu = [['Werkwijze', '#werkwijze'], ['Showroom', '#showroom'], ['Reviews'
 ---
 {deel === 'kop' ? (
   <>
-    {/* Tijdelijke melding: sluiting rond de feestdagen. Verdwijnt vanzelf na de einddatum (zie sluiting in site.ts). */}
-    {sluitingActief && (
-      <div class="bg-ink text-wit" data-sluiting data-tm={sluiting.tm}>
-        <p class="mx-auto max-w-[76rem] px-6 py-2.5 text-center text-sm leading-snug md:px-9"><span class="mr-1.5 inline-flex translate-y-[2px] gap-1 text-ster" aria-hidden="true"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg></span><strong class="font-semibold">{sluiting.zin}</strong> <span class="text-wit/80">{sluiting.groet}</span></p>
-      </div>
-    )}
     <!-- Dunne USP-balk: alleen punten die op hun eigen site staan. -->
     <div class="bg-groen text-wit">
       <ul class="mx-auto flex h-9 max-w-[76rem] items-center gap-6 overflow-hidden px-6 text-xs font-medium leading-none sm:text-sm md:px-9">
