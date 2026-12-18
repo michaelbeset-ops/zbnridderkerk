@@ -3,7 +3,12 @@
   const naam = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'Europe/Amsterdam' }).format(new Date());
   const dag = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(naam);
   const rij = document.querySelector<HTMLElement>(`tr[data-dag="${dag}"]`);
-  if (rij) {
+  // Tijdens een sluiting (melding met data-van/data-tm in de hero) geen openingstijd van vandaag tonen.
+  const datum = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Amsterdam' }).format(new Date());
+  const dicht = document.querySelector<HTMLElement>('[data-vandaag][data-van]');
+  if (dicht && datum >= (dicht.dataset.van ?? '') && datum <= (dicht.dataset.tm ?? '')) {
+    dicht.innerHTML = `gesloten tot en met ${dicht.dataset.tot ?? ''}`;
+  } else if (rij) {
     rij.classList.add('text-groen', 'font-semibold'); rij.querySelector('th')?.insertAdjacentHTML('beforeend', ' <span class="ml-1 rounded-pill bg-groen px-2 py-0.5 text-xs font-semibold text-wit">vandaag</span>');
     const tijd = rij.querySelector('td')?.textContent ?? '';
     const el = document.querySelector('[data-vandaag]');

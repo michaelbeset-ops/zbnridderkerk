@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import { site, url, categorieen, perCategorie, usps, tijden } from '../data/site';
+import { site, url, categorieen, perCategorie, usps, tijden, sluiting, sluitingActief } from '../data/site';
 import logo from '../assets/logo.png';
 interface Props { deel: 'kop' | 'voet' }
 const { deel } = Astro.props;
@@ -10,6 +10,12 @@ const menu = [['Werkwijze', '#werkwijze'], ['Showroom', '#showroom'], ['Reviews'
 ---
 {deel === 'kop' ? (
   <>
+    {/* Tijdelijke melding: sluiting rond de feestdagen. Verdwijnt vanzelf na de einddatum (zie sluiting in site.ts). */}
+    {sluitingActief && (
+      <div class="bg-ink text-wit" data-sluiting data-tm={sluiting.tm}>
+        <p class="mx-auto max-w-[76rem] px-6 py-2.5 text-center text-sm leading-snug md:px-9"><span class="mr-1.5 inline-flex translate-y-[2px] gap-1 text-ster" aria-hidden="true"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg></span><strong class="font-semibold">{sluiting.zin}</strong> <span class="text-wit/80">{sluiting.groet}</span></p>
+      </div>
+    )}
     <!-- Dunne USP-balk: alleen punten die op hun eigen site staan. -->
     <div class="bg-groen text-wit">
       <ul class="mx-auto flex h-9 max-w-[76rem] items-center gap-6 overflow-hidden px-6 text-xs font-medium leading-none sm:text-sm md:px-9">
@@ -17,6 +23,15 @@ const menu = [['Werkwijze', '#werkwijze'], ['Showroom', '#showroom'], ['Reviews'
         <li class="ml-auto hidden md:block"><a href={site.telHref} class="whitespace-nowrap tabular-nums no-underline hover:underline">{site.tel}</a></li>
       </ul>
     </div>
+    {/* Bij het openen van de site: een feestelijk kaartje onderin dat niets afdekt, eenmalig per bezoeker (zie script onderaan). */}
+    {sluitingActief && (
+      <div role="region" class="feest fixed bottom-[5.25rem] left-3 right-3 z-50 hidden rounded-xl bg-groen p-5 pr-12 text-wit shadow-kaart sm:left-auto sm:right-6 sm:w-[23rem] md:bottom-6" aria-label="Sluiting tijdens de feestdagen" data-sluiting data-sluiting-kaart data-tm={sluiting.tm}>
+        <p class="flex items-center gap-1.5 text-ster"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg><span class="ml-1 font-display text-sm font-semibold tracking-[0.02em] text-wit">Fijne feestdagen!</span></p>
+        <p class="mt-3 font-semibold leading-snug">{sluiting.zin}</p>
+        <p class="mt-2 text-sm text-wit/80">{sluiting.groet}</p>
+        <button type="button" class="absolute right-2 top-2 flex h-10 w-10 items-center justify-center rounded-pill text-wit/80 hover:bg-wit/10 hover:text-wit" aria-label="Melding sluiten" data-sluiting-dicht><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+    )}
     <!-- Sticky navigatie als afgeronde witte kaart met schaduw. -->
     <header class="sticky top-0 z-40 px-3 pt-3 md:px-6">
       <div class="mx-auto flex h-16 max-w-[76rem] items-center justify-between gap-3 rounded-pill bg-wit/95 pl-2 pr-2 shadow-zacht ring-1 ring-lijn backdrop-blur-sm lg:h-[4.5rem] lg:pl-3">
@@ -132,3 +147,27 @@ const menu = [['Werkwijze', '#werkwijze'], ['Showroom', '#showroom'], ['Reviews'
   const slug = location.pathname.match(/\/producten\/([^/]+)\/?$/)?.[1];
   if (balk && slug) balk.href = balk.href.replace('#offerte', `?product=${slug}#offerte`);
 </script>
+
+<script>
+  // Tijdelijke meldingen (sluiting) verbergen zodra de einddatum voorbij is, ook als de site niet opnieuw gebouwd is.
+  const vandaag = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Amsterdam' }).format(new Date());
+  document.querySelectorAll<HTMLElement>('[data-sluiting]').forEach((el) => { if (vandaag > (el.dataset.tm ?? '')) el.remove(); });
+  // Kaartje bij het openen: eenmalig per bezoeker, schuift na een moment op. Lukt opslaan niet (privévenster), dan alleen deze sessie.
+  const kaart = document.querySelector<HTMLElement>('[data-sluiting-kaart]');
+  if (kaart) {
+    const sleutel = `zbn-sluiting-${kaart.dataset.tm}`;
+    let gezien = false;
+    try { gezien = localStorage.getItem(sleutel) === '1' || sessionStorage.getItem(sleutel) === '1'; } catch { /* geen opslag */ }
+    const onthoud = () => { try { localStorage.setItem(sleutel, '1'); } catch { try { sessionStorage.setItem(sleutel, '1'); } catch { /* niets */ } } };
+    if (!gezien) {
+      setTimeout(() => { kaart.classList.remove('hidden'); requestAnimationFrame(() => kaart.classList.add('feest-in')); }, 900);
+      kaart.querySelector('[data-sluiting-dicht]')?.addEventListener('click', () => { onthoud(); kaart.remove(); });
+    }
+  }
+</script>
+
+<style>
+  .feest { opacity: 0; transform: translateY(12px); transition: opacity .5s ease, transform .5s cubic-bezier(.2,.7,.2,1); }
+  .feest.feest-in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .feest { transition: none; } }
+</style>

@@ -39,6 +39,18 @@ export const tijden = [
   { dag: 0, naam: 'Zondag', open: '' },
 ];
 
+// Tijdelijke sluiting, op verzoek van Jurgen (WhatsApp 18 dec 2026). Na de einddatum verdwijnt alles vanzelf:
+// bij de build niet meer opgenomen, en in de browser verborgen zodra de datum voorbij is.
+export const sluiting = {
+  van: '2026-12-19',
+  tm: '2027-01-02',
+  zin: 'Wij zijn gesloten van zaterdag 19 december tot en met zaterdag 2 januari.',
+  groet: 'ZBN Zonwering wenst iedereen fijne feestdagen en een zonnig Nieuwjaar.',
+};
+const vandaagNL = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Amsterdam' }).format(new Date());
+// Bij het bouwen: nog tonen zolang de sluiting niet voorbij is.
+export const sluitingActief = vandaagNL() <= sluiting.tm;
+
 // Waar ZBN voor staat, letterlijk uit de welkomstekst van de oude site. Geen cijfers of garanties verzonnen.
 export const usps = [
   'Maatwerk',

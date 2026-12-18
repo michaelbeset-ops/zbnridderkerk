@@ -1,7 +1,7 @@
 // llms.txt: een korte, feitelijke samenvatting voor AI-assistenten (zie llmstxt.org), met links naar alle pagina's.
 // Alleen gegevens die ook op de site staan.
 import type { APIRoute } from 'astro';
-import { site, url, tijden, categorieen, perCategorie } from '../data/site';
+import { site, url, tijden, categorieen, perCategorie, sluiting, sluitingActief } from '../data/site';
 
 export const GET: APIRoute = ({ site: basis }) => {
   const abs = (p: string) => new URL(url(p), basis).href;
@@ -18,6 +18,7 @@ export const GET: APIRoute = ({ site: basis }) => {
     `- KvK: ${site.kvk}`,
     `- Werkgebied: ${site.werkgebied.join(', ')} en omgeving`,
     `- Showroom open: ${open}. Zondag gesloten.`,
+    ...(sluitingActief ? [`- Let op: ${sluiting.zin}`] : []),
     `- Offerte aanvragen: ${abs('#offerte')}`,
     '',
     ...categorieen.flatMap((c) => [

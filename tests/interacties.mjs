@@ -9,6 +9,8 @@ const ok = (naam, cond, extra = '') => out.push(`${cond ? 'OK  ' : 'FOUT'} ${naa
 
 for (const [w, h, touch] of [[390, 844, true], [1440, 900, false]]) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch });
+  // Het kaartje over de sluiting (feestdagen) kan andere tests in de weg zitten: als al gezien markeren. Apart getest onderaan.
+  await ctx.addInitScript(() => { try { for (const tm of ['2027-01-02']) localStorage.setItem(`zbn-sluiting-${tm}`, '1'); } catch {} });
   const p = await ctx.newPage(); p.setDefaultTimeout(8000); p.setDefaultNavigationTimeout(12000);
   const jsf = []; p.on('pageerror', (e) => jsf.push(e.message));
   const tag = `[${w}]`;
@@ -124,9 +126,9 @@ for (const [w, h, touch] of [[390, 844, true], [1440, 900, false]]) {
   ok(`${tag} vandaag gemarkeerd`, (await p.locator('#showroom tr.text-groen').count()) === 1);
   // Reviews link
   ok(`${tag} reviews Google-link`, (await p.getAttribute('#reviews a[href*="google"]', 'target')) === '_blank');
-  // Formulier compleet: validatie, foto, verzenden naar FormSubmit (gemockt), daarna de bedankpagina
+  // Formulier compleet: validatie, foto, verzenden naar het eigen script op formulier.sitefront.nl (gemockt), daarna de bedankpagina
   let verstuurd = '', verstuurdNaar = '';
-  await p.route('https://formsubmit.co/**', (r) => { verstuurdNaar = r.request().url(); verstuurd = (r.request().postDataBuffer() ?? Buffer.alloc(0)).toString('latin1'); return r.fulfill({ status: 303, headers: { Location: base + 'bedankt/' } }); });
+  await p.route('https://formulier.sitefront.nl/**', (r) => { verstuurdNaar = r.request().url(); verstuurd = (r.request().postDataBuffer() ?? Buffer.alloc(0)).toString('latin1'); return r.fulfill({ status: 303, headers: { Location: base + 'bedankt/' } }); });
   await p.goto(base + '?product=screens#offerte', { waitUntil: 'load' }); await p.waitForTimeout(400);
   ok(`${tag} formulier product vooringevuld`, await p.isChecked('input[name="product-keuze"][value="Screens"]') && (await p.textContent('[data-keuze-tekst]')) === 'Screens');
   await tik('[data-producten] summary'); await p.waitForTimeout(200);
@@ -144,12 +146,12 @@ for (const [w, h, touch] of [[390, 844, true], [1440, 900, false]]) {
   ok(`${tag} formulier foto te groot geweigerd`, !(await p.locator('#fotos-fout').evaluate((e) => e.classList.contains('hidden'))));
   await p.setInputFiles('#fotos', []); await p.waitForTimeout(100);
   ok(`${tag} formulieradres niet in de HTML`, !(await p.content()).includes('formsubmit.co/info@') && (await p.getAttribute('[data-offerte]', 'enctype')) === 'multipart/form-data');
-  ok(`${tag} spamwoorden en honeypot aanwezig`, (await p.locator('[name="_blacklist"]').count()) === 1 && (await p.locator('[name="_honey"]').count()) === 1);
+  ok(`${tag} honeypot en tijdsval aanwezig`, (await p.locator('[name="_honey"]').count()) === 1 && (await p.locator('[name="_t"]').count()) === 1);
   await p.setInputFiles('#fotos', [{ name: 'gevel.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64') }]); await p.waitForTimeout(200);
   await tik('[data-verstuur]'); await p.waitForURL('**/bedankt/', { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(300);
   ok(`${tag} formulier stuurt producten samen mee`, verstuurd.includes('Rolluiken, Screens, Horren') && !verstuurd.includes('product-keuze') && verstuurd.includes('Offerteaanvraag via de website: Rolluiken, Screens, Horren'));
-  ok(`${tag} formulier naar FormSubmit info@`, verstuurdNaar === 'https://formsubmit.co/info@zbnridderkerk.nl');
-  ok(`${tag} formulier stuurt foto mee`, verstuurd.includes('filename="gevel.png"') && verstuurd.includes('name="_next"') && verstuurd.includes('info@sitefront.nl'));
+  ok(`${tag} formulier naar het eigen verzendscript`, verstuurdNaar === 'https://formulier.sitefront.nl/verstuur.php');
+  ok(`${tag} formulier stuurt foto mee`, /filename="gevel\.(png|jpg)"/.test(verstuurd) && verstuurd.includes('name="_site"') && /name="_t"\r\n\r\n\d{4,}/.test(verstuurd));
   ok(`${tag} formulier -> bedankpagina`, p.url().endsWith('/bedankt/') && (await p.locator('h1').textContent()).includes('Bedankt'));
   ok(`${tag} bedankpagina niet in Google`, (await p.getAttribute('meta[name="robots"][content*="noindex"]', 'content')) !== null);
   // Afsluiter

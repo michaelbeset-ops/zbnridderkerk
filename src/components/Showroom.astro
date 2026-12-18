@@ -1,7 +1,7 @@
 ---
 // Showroom: rondkijken met eigen foto's, adres, openingstijden met vandaag gemarkeerd en een routeknop naar Google Maps.
 import Rondkijken from './Rondkijken.astro';
-import { site, tijden } from '../data/site';
+import { site, tijden, sluiting, sluitingActief } from '../data/site';
 ---
 <section id="showroom" class="wrap scroll-mt-24 py-16 lg:py-24">
   <div class="grid gap-6 lg:grid-cols-12 lg:items-end">
@@ -16,6 +16,7 @@ import { site, tijden } from '../data/site';
     <div class="grid min-w-0 grid-cols-1 gap-6 lg:col-span-5">
       <div class="rounded-xl bg-wit p-5 shadow-kaart ring-1 ring-lijn sm:p-6 md:p-8">
         <h3 class="text-xl">Openingstijden</h3>
+        {sluitingActief && <p class="mt-4 rounded-md bg-groen px-4 py-3 text-sm text-wit" data-sluiting data-tm={sluiting.tm}><strong class="font-semibold">{sluiting.zin}</strong> {sluiting.groet}</p>}
         <table class="mt-4 w-full text-left">
           <caption class="sr-only">Openingstijden van de showroom</caption>
           <tbody>
