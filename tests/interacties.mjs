@@ -69,9 +69,8 @@ for (const [w, h, touch] of [[390, 844, true], [1440, 900, false]]) {
     const belHref = await p.getAttribute('[data-menu] a[href^="tel"]', 'href'); ok(`${tag} menu belknop`, belHref === 'tel:+31180430211', belHref);
     await p.touchscreen.tap(195, 820); await p.waitForTimeout(250);
     ok(`${tag} menu sluit bij tik buiten`, await p.evaluate(() => document.querySelector('[data-menu]').classList.contains('hidden')));
-    // Vaste balk
-    ok(`${tag} balk Bellen`, (await p.getAttribute('div.fixed a[href^="tel"]', 'href')) === 'tel:+31180430211');
-    await tik('div.fixed a[href*="offerte"]'); await p.waitForTimeout(900); ok(`${tag} balk Offerte landt`, Math.abs((await top('#offerte')) - (await headerBottom())) < 60, `top ${await top('#offerte')}`);
+    // Geen vaste balk onderaan meer (verzoek Michael, 18 dec 2026)
+    ok(`${tag} geen vaste belbalk onderaan`, (await p.locator('div.fixed a[href^="tel"]').count()) === 0);
   } else {
     // Desktop: dropdown op hover, menulinks, knoppen in de navigatie
     await p.hover('nav[aria-label="Hoofdmenu"] li.group > a'); await p.waitForTimeout(300);
