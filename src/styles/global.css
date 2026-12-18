@@ -47,6 +47,9 @@
 @layer base {
   /* Groen achter de pagina: bij doortrekken bovenaan (iPhone) loopt de balk door tot boven. De body zelf blijft wit. */
   html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; background: var(--color-groen); }
+  /* Extra voor Safari op iPhone: een groen vlak boven de pagina, dat je ziet als je bovenaan doortrekt. */
+  body { position: relative; }
+  body::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 100vh; background: var(--color-groen); pointer-events: none; }
   body { background: var(--color-wit); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-base); line-height: 1.55; }
   /* Archivo iets verbreed en zwaar: koppen krijgen gewicht door de letter, niet door de maat. */
   h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 800; font-variation-settings: "wdth" 112; letter-spacing: -0.03em; line-height: 0.98; text-wrap: balance; overflow-wrap: anywhere; }
