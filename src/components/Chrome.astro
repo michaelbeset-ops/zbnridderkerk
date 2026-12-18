@@ -12,14 +12,20 @@ const menu = [['Werkwijze', '#werkwijze'], ['Showroom', '#showroom'], ['Reviews'
   <>
     <!-- Dunne USP-balk: alleen punten die op hun eigen site staan. -->
     <div class="bg-groen text-wit">
-      <ul class="mx-auto flex h-9 max-w-[76rem] items-center gap-6 overflow-hidden px-6 text-xs font-medium leading-none sm:text-sm md:px-9">
+      {/* Mobiel: alle punten als rustig lopende band (twee kopieën achter elkaar voor een naadloze lus). Bij "minder beweging" staat hij stil. */}
+      <div class="usp-band h-9 overflow-hidden sm:hidden">
+        <ul class="usp-loop flex h-9 w-max items-center text-xs font-medium leading-none">
+          {[...usps, ...usps].map((u, i) => <li class="flex items-center gap-2 whitespace-nowrap pl-6" aria-hidden={i >= usps.length ? 'true' : undefined}><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>{u}</li>)}
+        </ul>
+      </div>
+      <ul class="mx-auto hidden h-9 max-w-[76rem] items-center gap-6 overflow-hidden px-6 text-xs font-medium leading-none sm:flex sm:text-sm md:px-9">
         {usps.map((u, i) => <li class={`flex items-center gap-2 whitespace-nowrap ${i > 1 ? 'hidden sm:flex' : ''} ${i > 2 ? 'sm:hidden lg:flex' : ''}`}><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>{u}</li>)}
         <li class="ml-auto hidden md:block"><a href={site.telHref} class="whitespace-nowrap tabular-nums no-underline hover:underline">{site.tel}</a></li>
       </ul>
     </div>
     {/* Bij het openen van de site: een feestelijk kaartje onderin dat niets afdekt, eenmalig per bezoeker (zie script onderaan). */}
     {sluitingActief && (
-      <div role="region" class="feest fixed bottom-[5.25rem] left-3 right-3 z-50 hidden rounded-xl bg-groen p-5 pr-12 text-wit shadow-kaart sm:left-auto sm:right-6 sm:w-[23rem] md:bottom-6" aria-label="Sluiting tijdens de feestdagen" data-sluiting data-sluiting-kaart data-tm={sluiting.tm}>
+      <div role="region" class="feest fixed bottom-3 left-3 right-3 z-50 hidden rounded-xl bg-groen p-5 pr-12 text-wit shadow-kaart sm:left-auto sm:right-6 sm:w-[23rem] md:bottom-6" aria-label="Sluiting tijdens de feestdagen" data-sluiting data-sluiting-kaart data-tm={sluiting.tm}>
         <p class="flex items-center gap-1.5 text-ster"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg><span class="ml-1 font-display text-sm font-semibold tracking-[0.02em] text-wit">Fijne feestdagen!</span></p>
         <p class="mt-3 font-semibold leading-snug">{sluiting.zin}</p>
         <p class="mt-2 text-sm text-wit/80">{sluiting.groet}</p>
@@ -82,7 +88,7 @@ const menu = [['Werkwijze', '#werkwijze'], ['Showroom', '#showroom'], ['Reviews'
   </>
 ) : (
   <>
-    <footer class="border-t border-lijn bg-ijs">
+    <footer class="border-t border-lijn bg-ijs shadow-[0_100vh_0_100vh_var(--color-ijs)]">
       <div class="wrap grid gap-10 py-14 md:grid-cols-12 md:gap-6">
         <div class="md:col-span-4">
           <Image src={logo} alt="" width={176} height={120} class="h-16 w-auto" />
@@ -110,11 +116,6 @@ const menu = [['Werkwijze', '#werkwijze'], ['Showroom', '#showroom'], ['Reviews'
         <p>Website door <a href="https://www.sitefront.nl" rel="noopener" target="_blank" class="underline">Sitefront</a></p>
       </div>
     </footer>
-    <!-- Vaste balk onderaan op mobiel: bellen en offerte altijd binnen handbereik. De body krijgt onderaan ruimte, zodat de footer niet afgedekt wordt. -->
-    <div class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-2 gap-2 border-t border-lijn bg-wit/95 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-sm md:hidden">
-      <a href={site.telHref} class="btn btn-wit !py-3 text-sm">Bellen</a>
-      <a href={url('#offerte')} class="btn btn-groen !py-3 text-sm" data-balk-offerte>Offerte aanvragen</a>
-    </div>
   </>
 )}
 <script>
@@ -136,10 +137,6 @@ const menu = [['Werkwijze', '#werkwijze'], ['Showroom', '#showroom'], ['Reviews'
     sluier?.addEventListener('click', () => zet(false));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.classList.contains('hidden')) { zet(false); knop.focus(); } });
   }
-  // Vaste balk op een productpagina: het product meegeven aan het formulier.
-  const balk = document.querySelector<HTMLAnchorElement>('[data-balk-offerte]');
-  const slug = location.pathname.match(/\/producten\/([^/]+)\/?$/)?.[1];
-  if (balk && slug) balk.href = balk.href.replace('#offerte', `?product=${slug}#offerte`);
 </script>
 
 <script>
@@ -164,4 +161,7 @@ const menu = [['Werkwijze', '#werkwijze'], ['Showroom', '#showroom'], ['Reviews'
   .feest { opacity: 0; transform: translateY(12px); transition: opacity .5s ease, transform .5s cubic-bezier(.2,.7,.2,1); }
   .feest.feest-in { opacity: 1; transform: none; }
   @media (prefers-reduced-motion: reduce) { .feest { transition: none; } }
+  .usp-loop { animation: usp-loop 28s linear infinite; }
+  @keyframes usp-loop { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .usp-loop { animation: none; } }
 </style>

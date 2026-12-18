@@ -45,7 +45,8 @@
 }
 
 @layer base {
-  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  /* Groen achter de pagina: bij doortrekken bovenaan (iPhone) loopt de balk door tot boven. De body zelf blijft wit. */
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; background: var(--color-groen); }
   body { background: var(--color-wit); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-base); line-height: 1.55; }
   /* Archivo iets verbreed en zwaar: koppen krijgen gewicht door de letter, niet door de maat. */
   h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 800; font-variation-settings: "wdth" 112; letter-spacing: -0.03em; line-height: 0.98; text-wrap: balance; overflow-wrap: anywhere; }
