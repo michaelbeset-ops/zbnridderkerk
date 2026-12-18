@@ -11,6 +11,9 @@ const menu = [['Werkwijze', '#werkwijze'], ['Showroom', '#showroom'], ['Reviews'
 {deel === 'kop' ? (
   <>
     <!-- Dunne USP-balk: alleen punten die op hun eigen site staan. -->
+    {/* Safari (iOS 26+) kleurt de statusbalk en het vlak bij doortrekken naar een vast element dat de bovenrand raakt;
+        de themakleur en pseudo-elementen negeert het. Deze dunne vaste strook geeft daar het groen van de balk. */}
+    <div aria-hidden="true" class="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[3px] bg-groen"></div>
     <div class="bg-groen text-wit">
       {/* Mobiel: alle punten als rustig lopende band (twee kopieën achter elkaar voor een naadloze lus). Bij "minder beweging" staat hij stil. */}
       <div class="usp-band h-9 overflow-hidden sm:hidden">
